@@ -1,0 +1,27 @@
+name: Compilar FlashCopier WPF
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restaurar y publicar FlashCopier.exe
+        run: dotnet publish FlashCopier/FlashCopier.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish/win-x64
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlashCopier-win-x64
+          path: ./publish/win-x64/FlashCopier.exe
